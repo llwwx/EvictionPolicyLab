@@ -1,0 +1,43 @@
+{
+  "budget": 8,
+  "events": [
+    {
+      "id": "e1",
+      "add": [
+        {
+          "id": "system",
+          "tokens": 3,
+          "priority": 0,
+          "pinned": true
+        },
+        {
+          "id": "old",
+          "tokens": 4,
+          "priority": 1,
+          "pinned": false
+        }
+      ],
+      "remove": [],
+      "observed": [
+        "old",
+        "system"
+      ]
+    },
+    {
+      "id": "e2",
+      "add": [
+        {
+          "id": "new",
+          "tokens": 5,
+          "priority": 2,
+          "pinned": false
+        }
+      ],
+      "remove": [],
+      "observed": [
+        "old",
+        "new"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "ok": false,
+  "summary": {
+    "events": 2,
+    "failed_events": 1,
+    "final_tokens": 8
+  },
+  "details": {
+    "events": [
+      {
+        "event": "e1",
+        "expected": [
+          "old",
+          "system"
+        ],
+        "evicted": [],
+        "missing": [],
+        "unexpected": [],
+        "used_tokens": 7,
+        "pinned_overflow": 0,
+        "pass": true
+      },
+      {
+        "event": "e2",
+        "expected": [
+          "new",
+          "system"
+        ],
+        "evicted": [
+          "old"
+        ],
+        "missing": [
+          "system"
+        ],
+        "unexpected": [
+          "old"
+        ],
+        "used_tokens": 8,
+        "pinned_overflow": 0,
+        "pass": false
+      }
+    ]
+  }
+}
