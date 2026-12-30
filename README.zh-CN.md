@@ -12,6 +12,24 @@
 
 </div>
 
+## 一分钟上手 · 一次访问改变了被淘汰的片段
+
+片段 `a` 和 `b` 占满 4 个 token。插入 `c` 前刚读过 `a`。在顶层设置 `"tie_break":"least_recent"`，第二次事件填写 `"touch":["a"]`，即可解释为什么淘汰 `b`。
+
+在仓库根目录使用 Python 3.11+，无需安装。
+
+```bash
+python evictionpolicylab.py examples/recent_access.json --json
+```
+
+[完整输入](examples/recent_access.json) · [完整报告](examples/recent_access.report.json) · 退出码 `0` · `details.events[1].eviction_trace`
+
+```json
+[{"id": "b", "priority": 1, "last_access": 2, "freed_tokens": 2}]
+```
+
+每次事件先移除片段，再按顺序访问仍活跃的 ID，然后新增片段并执行淘汰。重复访问也计数。优先级先于访问时间，同优先级时淘汰最久未访问的片段，固定片段始终保留。`last_access` 是从 1 开始、随新增和访问递增的逻辑序号。默认 `oldest` 按插入顺序处理，不接受访问事件。
+
 ## 为什么用 EvictionPolicyLab
 
 - 固定内容被移除。

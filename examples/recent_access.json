@@ -1,0 +1,47 @@
+{
+  "budget": 4,
+  "tie_break": "least_recent",
+  "events": [
+    {
+      "id": "seed",
+      "add": [
+        {
+          "id": "a",
+          "tokens": 2,
+          "priority": 1,
+          "pinned": false
+        },
+        {
+          "id": "b",
+          "tokens": 2,
+          "priority": 1,
+          "pinned": false
+        }
+      ],
+      "remove": [],
+      "observed": [
+        "a",
+        "b"
+      ]
+    },
+    {
+      "id": "reuse",
+      "touch": [
+        "a"
+      ],
+      "add": [
+        {
+          "id": "c",
+          "tokens": 2,
+          "priority": 1,
+          "pinned": false
+        }
+      ],
+      "remove": [],
+      "observed": [
+        "a",
+        "c"
+      ]
+    }
+  ]
+}

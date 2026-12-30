@@ -1,4 +1,4 @@
-"""Local-first project analysis and CLI."""
+"""Replay deterministic context eviction against measured budgets."""
 
 from __future__ import annotations
 
@@ -51,8 +51,24 @@ PROJECT = "EvictionPolicyLab"
 TAGLINE = "Replay deterministic context eviction against measured budgets."
 
 
+def _refresh(active, touches, sequence):
+    """Refresh existing chunks in access order, without changing their priorities."""
+    if not isinstance(touches, list):
+        raise ValueError("touch must be an ordered list")
+    for name in touches:
+        if not isinstance(name, str) or name not in active:
+            raise ValueError("touch of inactive chunk")
+        size, priority, _, pinned = active[name]
+        sequence += 1
+        active[name] = (size, priority, sequence, pinned)
+    return sequence
+
+
 def analyze(data, base_dir):
     budget = integer(data["budget"], 0, 10**9)
+    mode = data.get("tie_break", "oldest")
+    if mode not in ("oldest", "least_recent"):
+        raise ValueError("unknown tie_break")
     active = {}
     used_ids = set()
     event_ids = set()
@@ -79,6 +95,10 @@ def analyze(data, base_dir):
             raise ValueError("remove of inactive chunk")
         for k in removed:
             del active[k]
+        if "touch" in e:
+            if mode != "least_recent":
+                raise ValueError("touch requires least_recent tie_break")
+            seq = _refresh(active, e["touch"], seq)
         for r in rows(e, "add"):
             k = r["id"]
             size = integer(r["tokens"], 1, 10**9)
@@ -91,12 +111,18 @@ def analyze(data, base_dir):
             active[k] = (size, priority, seq, p)
         total = sum(v[0] for v in active.values())
         evicted = []
+        decisions = []
         for k in sorted(
             (k for k, v in active.items() if not v[3]),
             key=lambda k: (active[k][1], active[k][2], k),
         ):
             if total <= budget:
                 break
+            if mode == "least_recent":
+                size, priority, stamp, _ = active[k]
+                decisions.append(
+                    {"id": k, "priority": priority, "last_access": stamp, "freed_tokens": size}
+                )
             total -= active.pop(k)[0]
             evicted.append(k)
         observed = ids(e["observed"])
@@ -118,6 +144,8 @@ def analyze(data, base_dir):
                 "pass": passed,
             }
         )
+        if mode == "least_recent":
+            out[-1]["eviction_trace"] = decisions
     if not out:
         raise ValueError("need events")
     return report(
@@ -143,7 +171,7 @@ def main(argv=None):
             raise ValueError("input must be JSON object")
         result = analyze(data, ns.input.parent)
         rendered = json.dumps(result, ensure_ascii=True, allow_nan=False, indent=2)
-    except (ValueError, KeyError, TypeError, OverflowError, OSError) as exc:
+    except (ValueError, KeyError, TypeError, OverflowError, OSError, RecursionError) as exc:
         print(f"input error: {exc}", file=sys.stderr)
         return 2
     if ns.json:

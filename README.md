@@ -12,6 +12,24 @@
 
 </div>
 
+## One minute · Replaying access changes which chunk survives
+
+Chunks `a` and `b` fill four tokens. A read of `a` precedes insertion of `c`. Set `"tie_break":"least_recent"` at the top level and `"touch":["a"]` on the second event to explain why `b` is evicted.
+
+Run from the checkout with Python 3.11+. No install needed.
+
+```bash
+python evictionpolicylab.py examples/recent_access.json --json
+```
+
+[Input](examples/recent_access.json) · [Full report](examples/recent_access.report.json) · Exit `0` · `details.events[1].eviction_trace`
+
+```json
+[{"id": "b", "priority": 1, "last_access": 2, "freed_tokens": 2}]
+```
+
+Each event removes chunks, applies ordered touches to the remaining active IDs, adds new chunks, then evicts. Repeated touches count. Priority ranks first, with least recent access breaking ties. Pinned chunks remain protected. `last_access` is a one-based logical counter of additions and touches. Default `oldest` uses insertion order and rejects touch events.
+
 ## Why EvictionPolicyLab?
 
 - A pinned item disappears.
