@@ -58,7 +58,7 @@ evictionpolicylab examples/flagged.json
 
 ## How it works
 
-At each event add/remove chunks, then evict optional chunks from lowest priority (oldest insertion first) until capacity fits. Compare the exact expected retained IDs to logged retained IDs and identify protected-budget infeasibility.
+When the budget is exceeded, evict unpinned chunks starting at the lowest priority. The default tie-breaker removes the earliest insertion first. Compare the retained IDs with `observed` as sets. Missing or unexpected IDs and any overflow from pinned chunks all fail the check.
 
 ## Integration
 
@@ -100,7 +100,7 @@ evictionpolicylab examples/clean.json --json > report.json
 
 ## Input and output
 
-budget integer; events: {id, add:[{id,tokens,priority,pinned}], remove:[IDs], observed:[IDs]}; IDs never reused after insertion; priority higher=more important; observed order irrelevant.
+Integer `budget` ranges from 0 to 10⁹. Each entry in the nonempty `events` list needs a unique `id` and lists `remove`, `add` and `observed`. Remove only active IDs. Each addition needs a fresh `id`, integer `tokens` from 1 to 10⁹, integer `priority` from −10⁹ to 10⁹ and boolean `pinned`.
 
 The table describes [clean.json](examples/clean.json) and [flagged.json](examples/flagged.json). Counts in parentheses give collection sizes. A dash marks an omitted field.
 
@@ -135,7 +135,7 @@ Use `--json` for structured output, `--version` for the installed version and `-
 
 ## Scope and limits
 
-Implements a declared deterministic greedy policy, not semantic selection or globally optimal utility. Eviction is permanent until a new uniquely identified chunk is added.
+Removed and evicted IDs cannot be reused, even at a later event. This deterministic greedy replay cannot infer the value of the text or guarantee a globally optimal selection.
 
 ## Development
 

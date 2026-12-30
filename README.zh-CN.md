@@ -58,7 +58,7 @@ evictionpolicylab examples/flagged.json
 
 ## 工作原理
 
-budget 为整数，每个事件记录 add、remove 和 observed。加入时声明 id、tokens、priority 和 pinned。超限时先淘汰低优先级的可移除块，同级先淘汰旧块。
+超过预算时，从优先级最低的未固定块开始淘汰。同级默认先淘汰最早加入的块。把保留 ID 与 `observed` 作为集合比较。缺少或多出 ID、固定块自身超出预算都会导致检查失败。
 
 ## 集成示例
 
@@ -100,7 +100,7 @@ evictionpolicylab examples/clean.json --json > report.json
 
 ## 输入与输出
 
-输入为 UTF-8 JSON 对象。各字段的约束见上方工作原理。
+整数 `budget` 取 0 至 10⁹。非空列表 `events` 中每项需有唯一 `id` 和 `remove`、`add`、`observed` 三个列表。只能移除当前有效的 ID。新增块需有全新 `id`、1 至 10⁹ 的整数 `tokens`、−10⁹ 至 10⁹ 的整数 `priority` 和布尔值 `pinned`。
 
 下表列出 [clean.json](examples/clean.json) 和 [flagged.json](examples/flagged.json) 的字段。括号内为集合大小，横线表示该样例未提供此字段。
 
@@ -135,7 +135,7 @@ evictionpolicylab [-h] [--version] [--json] input
 
 ## 适用范围与限制
 
-仅回放给定策略，不推断文本价值。
+已移除或淘汰的 ID 在后续事件中也不能复用。此确定性贪心回放不推断文本价值，也不保证得到全局最优选择。
 
 ## 开发验证
 
