@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.svg" alt="EvictionPolicyLab · Replay deterministic context eviction against measured budgets." width="100%">
+<img src="assets/banner.svg" alt="EvictionPolicyLab · A touch moves chunk a to the recent end and evicts chunk b" width="100%">
 
-**Replay deterministic context eviction against measured budgets.**
-
-<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
+**Replay context eviction logs to check whether pinned, high-priority and recently used chunks survived as expected.**
 
 **English** · [简体中文](README.zh-CN.md) · [Actions](https://github.com/llwwx/EvictionPolicyLab/actions/workflows/ci.yml)
 
 [Quick start](#quick-start) · [Integration](#integration) · [Input and output](#input-and-output) · [CLI reference](#cli-reference) · [Development](#development)
 
 </div>
+
+When two chunks have the same priority, a single read can change which one gets evicted. Compare observed survivors with the event trace before tuning the budget.
 
 ## One minute · Replaying access changes which chunk survives
 
@@ -30,13 +30,17 @@ python evictionpolicylab.py examples/recent_access.json --json
 
 Each event removes chunks, applies ordered touches to the remaining active IDs, adds new chunks, then evicts. Repeated touches count. Priority ranks first, with least recent access breaking ties. Pinned chunks remain protected. `last_access` is a one-based logical counter of additions and touches. Default `oldest` uses insertion order and rejects touch events.
 
+<img src="assets/demo.svg" alt="recent_access.json · EvictionPolicyLab terminal output and exit 0" width="100%">
+
 ## Why EvictionPolicyLab?
 
 - A pinned item disappears.
 - An older tie survives unexpectedly.
 - Required chunks overflow capacity.
 
-<img src="assets/concept.svg" alt="Compare clean and flagged examples · failed_events" width="100%">
+<img src="assets/concept.svg" alt="A touch moves chunk a to the recent end and evicts chunk b" width="100%">
+
+The queue runs from **oldest to newest**. Reading `a` moves it behind `b`. Adding `c` then frees two tokens by dropping `b`, whose last access was 2.
 
 ## Quick start
 
@@ -53,8 +57,6 @@ The next command intentionally exits with code 1. Inspect the report to see why 
 ```bash
 evictionpolicylab examples/flagged.json
 ```
-
-<img src="assets/demo.svg" alt="EvictionPolicyLab terminal output for both fixtures, exit codes 0 and 1" width="100%">
 
 ## How it works
 
@@ -138,6 +140,8 @@ Use `--json` for structured output, `--version` for the installed version and `-
 Removed and evicted IDs cannot be reused, even at a later event. This deterministic greedy replay cannot infer the value of the text or guarantee a globally optimal selection.
 
 ## Development
+
+<img src="assets/badges.svg" alt="Python 3.11+, no dependencies, v0.1.0, Ruff 0.17.8, 0BSD" height="22">
 
 The [workflow](.github/workflows/ci.yml) checks Python 3.11 and 3.12 on Linux, Windows and macOS. In a fresh environment, run these commands from the repository root in Bash.
 

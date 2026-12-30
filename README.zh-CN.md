@@ -1,16 +1,16 @@
 <div align="center">
 
-<img src="assets/banner.zh-CN.svg" alt="EvictionPolicyLab · 优先级淘汰与保留约束的确定性事件复盘" width="100%">
+<img src="assets/banner.zh-CN.svg" alt="EvictionPolicyLab · 再次访问 a 后它成为较新的片段，b 被淘汰" width="100%">
 
-**优先级淘汰与保留约束的确定性事件复盘**
-
-<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
+**回放上下文淘汰日志，检查固定片段、高优先级片段与近期访问的内容是否按预期保留。**
 
 [English](README.md) · **简体中文** · [持续集成](https://github.com/llwwx/EvictionPolicyLab/actions/workflows/ci.yml)
 
 [快速开始](#快速开始) · [集成示例](#集成示例) · [输入与输出](#输入与输出) · [命令行参考](#命令行参考) · [开发验证](#开发验证)
 
 </div>
+
+同优先级片段中，一次读取就可能改变淘汰对象。调整预算前可先对照事件轨迹与实际留存结果。
 
 ## 一分钟上手 · 一次访问改变了被淘汰的片段
 
@@ -30,13 +30,17 @@ python evictionpolicylab.py examples/recent_access.json --json
 
 每次事件先移除片段，再按顺序访问仍活跃的 ID，然后新增片段并执行淘汰。重复访问也计数。优先级先于访问时间，同优先级时淘汰最久未访问的片段，固定片段始终保留。`last_access` 是从 1 开始、随新增和访问递增的逻辑序号。默认 `oldest` 按插入顺序处理，不接受访问事件。
 
+<img src="assets/demo.zh-CN.svg" alt="recent_access.json 的终端结果及退出码 0" width="100%">
+
 ## 为什么用 EvictionPolicyLab
 
 - 固定内容被移除。
 - 同优先级的旧条目意外留存。
 - 受保护内容超出容量。
 
-<img src="assets/concept.zh-CN.svg" alt="通过与复核样例的字段对照 · failed_events" width="100%">
+<img src="assets/concept.zh-CN.svg" alt="再次访问 a 后它成为较新的片段，b 被淘汰" width="100%">
+
+队列从**最早访问**排到**最近访问**。读取 `a` 后它移到 `b` 后面。加入 `c` 时，最后访问序号为 2 的 `b` 被淘汰，腾出两个词元。
 
 ## 快速开始
 
@@ -53,8 +57,6 @@ evictionpolicylab examples/clean.json --json
 ```bash
 evictionpolicylab examples/flagged.json
 ```
-
-<img src="assets/demo.zh-CN.svg" alt="EvictionPolicyLab 两组示例的终端输出及退出码 0 和 1" width="100%">
 
 ## 工作原理
 
@@ -138,6 +140,8 @@ evictionpolicylab [-h] [--version] [--json] input
 已移除或淘汰的 ID 在后续事件中也不能复用。此确定性贪心回放不推断文本价值，也不保证得到全局最优选择。
 
 ## 开发验证
+
+<img src="assets/badges.zh-CN.svg" alt="Python 3.11+，零运行依赖，版本 0.1.0，Ruff 0.17.8，0BSD" height="22">
 
 仓库的[工作流](.github/workflows/ci.yml)覆盖 Linux、Windows、macOS 和 Python 3.11、3.12。可在干净的环境中从仓库根目录用 Bash 复核。
 
